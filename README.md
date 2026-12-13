@@ -4,7 +4,7 @@
 
 ## 为什么会有这个插件
 
-AstrBot 某次更新之后，原先随请求发给 DeepSeek 的 `{"type": "deepseek_web_search"}` 被去掉了，`api.deepseek.com` 渠道的模型从此不能再联网。这个插件在运行时把那一层接回去，只 monkey patch `ProviderOpenAIOfficial._open_chat_request`，不改核心任何文件，升级 AstrBot 不会覆盖掉你的改动。
+AstrBot 的 DeepSeek 渠道本身不带服务端联网搜索。想用只能手动往 `openai_source.py` 里加一行 `{"type": "deepseek_web_search"}`，可那个文件每次升级 AstrBot 都会被覆盖，改动就没了。这个插件把那一层改挂到运行时，只 monkey patch `ProviderOpenAIOfficial._open_chat_request`，不碰核心文件，升级不会丢。
 
 搜索本身走 DeepSeek 服务端，**不额外计费**；只有正常对话的 token 消耗。
 
