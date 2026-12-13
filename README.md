@@ -24,6 +24,14 @@ AstrBot 的 DeepSeek 渠道本身不带服务端联网搜索。想用只能手�
 - 代价：多一次往返，约 2~6 秒。
 - 好处：挂着工具（比如各种 function call 插件）的场景也能联网。
 
+## 注意事项（重要）
+
+**只对 DeepSeek 官方 API 生效。** 插件是靠判断渠道的 `base_url` 里有没有 `api.deepseek.com` 来决定要不要动手的，所以只有 AstrBot 里的「DeepSeek」官方渠道会被接上。OpenAI、硅基流动、各类中转站就算也提供 `deepseek-chat` 模型，本插件也一律不碰——`deepseek_web_search` 是 DeepSeek 自家的服务端工具，别家不认，硬发过去只会 400。
+
+- 需要真实的 DeepSeek API Key，模型是 `deepseek-chat` / `deepseek-reasoner` 这一类。
+- 搜索由 DeepSeek 服务端完成，不额外收费，消耗的只是正常的对话 token。
+- 预检索是单独的一次请求，会另算一次 token。
+
 ## 安装
 
 把整个文件夹放进 `data/plugins/`，重启 AstrBot。
@@ -48,7 +56,6 @@ AstrBot 的 DeepSeek 渠道本身不带服务端联网搜索。想用只能手�
 
 ## 已知问题
 
-- 非思考模式下服务端搜索工具与客户端工具互斥（400），这是 DeepSeek 那边的限制，插件只能绕。
 - 强开 thinking 共存能跑通，但模型往往并不去联网，所以默认关。
 - 预检索拿到的是模型转述过的要点而不是原始网页列表，出现偏差请把 `debug` 打开看日志。
 
