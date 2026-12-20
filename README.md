@@ -1,6 +1,6 @@
 # astrbot_plugin_deepseek_websearch
 
-给 AstrBot 的 DeepSeek 官方渠道补回**服务端联网搜索**。
+给 AstrBot 的 DeepSeek 官方渠道补回**服务端联网搜索**，本质与Astrbot框架的网页搜索不同。
 
 ## 为什么会有这个插件
 
