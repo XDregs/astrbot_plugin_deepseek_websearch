@@ -1,7 +1,7 @@
 name: astrbot_plugin_deepseek_websearch
 display_name: DeepSeek 联网搜索
-desc: 仅对 DeepSeek 官方 API（api.deepseek.com）生效，其他渠道装了也不会动。给该渠道补回联网搜索：能注入服务端工具 deepseek_web_search 让模型自己搜，也能在挂着客户端工具的对话里先检索一次再把带来源的要点交给模型。只 monkey patch 运行时方法，不改核心代码，不额外计费。
-version: v1.1.1
+desc: 仅对 DeepSeek 官方 API（api.deepseek.com）生效，其他渠道装了也不会动。给该渠道补回联网搜索：能注入服务端工具 deepseek_web_search 让模型自己搜，能在挂着客户端工具的对话里先检索一次再把带来源的要点交给模型，也能注册本地 LLM 工具 deepseek_web_search 让模型按需手动调用（单独请求，不带任何客户端工具）。只 monkey patch 运行时方法，不改核心代码，不额外计费。
+version: v1.2.1
 author: Jade
 repo: https://github.com/XDregs/astrbot_plugin_deepseek_websearch
 astrbot_version: ">=4.0.0"

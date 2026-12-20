@@ -8,7 +8,7 @@ AstrBot 的 DeepSeek 渠道本身不带服务端联网搜索。想用只能手�
 
 搜索本身走 DeepSeek 服务端，**不额外计费**；只有正常对话的 token 消耗。
 
-## 两条路
+## 三条路
 
 ### A. 注入（默认开）
 
@@ -23,6 +23,16 @@ AstrBot 的 DeepSeek 渠道本身不带服务端联网搜索。想用只能手�
 
 - 代价：多一次往返，约 2~6 秒。
 - 好处：挂着工具（比如各种 function call 插件）的场景也能联网。
+
+### C. 本地 LLM 工具（默认开，`tool_enabled`）
+
+插件注册一个属于自己的 FunctionTool，工具名 `deepseek_web_search`。模型觉得需要联网时手动调用它，插件内部单独发一次请求——**不带任何 AstrBot 客户端工具**，只带服务端 `{"type": "deepseek_web_search"}`——把带来源的要点作为工具返回值交回模型。
+
+- 这是聊天里挂了大量客户端工具时唯一还能用的联网路子（此时 A 会被跳过）。
+- 参数只有一个：`query`（必填）。
+- 固定用 `deepseek-chat`、超时 20 秒、返回上限 1200 字、缓存 300 秒（写死在 `main.py` 常量里，不再暴露配置项）。
+- 失败不抛异常，返回以「联网搜索失败：」开头的可读文本。
+- 渠道选择：先用当前会话渠道，不是 DeepSeek 官方渠道时再退到第一个 `api.deepseek.com` 渠道。
 
 ## 注意事项（重要）
 
@@ -40,23 +50,21 @@ AstrBot 的 DeepSeek 渠道本身不带服务端联网搜索。想用只能手�
 
 ## 配置
 
+配置页只有 5 项：
+
 | 字段 | 默认 | 说明 |
 | --- | --- | --- |
 | `enabled` | `true` | 总开关，关掉后插件完全空转 |
-| `inject_with_client_tools` | `false` | 挂了客户端工具时是否仍强行注入。会顺带开 thinking，实测模型多半还是只调客户端工具，不建议开 |
-| `extra_tools` | `[]` | 额外注入的服务端工具类型名，一般留空 |
+| `tool_enabled` | `true` | 是否注册 LLM 工具 `deepseek_web_search` |
 | `presearch_enabled` | `false` | 预检索开关 |
-| `presearch_always` | `false` | 预检索是否在没挂客户端工具的轮次也执行 |
-| `presearch_keywords` | 见配置页 | 触发预检索的关键词，命中任意一个才检索 |
-| `presearch_model` | `deepseek-chat` | 预检索用的模型 |
-| `presearch_timeout` | `20` | 预检索超时秒数，超时就跳过，不影响正常回答 |
-| `presearch_max_chars` | `1200` | 附加资料的字符上限 |
-| `presearch_cache_seconds` | `300` | 同一问题多久内不重复检索，0 为不缓存 |
+| `presearch_keywords` | 见配置页 | 触发预检索的关键词，命中任意一个才检索（别放「今天／现在／最新」这种高频词） |
 | `debug` | `false` | 在日志里打印注入／跳过／预检索的细节 |
+
+原先还有 8 项配置（`inject_with_client_tools`、`extra_tools`、`tool_provider_id`、`presearch_always`、`presearch_model`、`presearch_timeout`、`presearch_max_chars`、`presearch_cache_seconds`），v1.2.1 起从配置页移除，行为按原默认值写死在 `main.py` 顶部常量里：`False`、`[]`、`""`、`False`、`deepseek-chat`、`20`、`1200`、`300`。要改这些值只能改代码。
 
 ## 已知问题
 
-- 强开 thinking 共存能跑通，但模型往往并不去联网，所以默认关。
+- 强开 thinking 共存（原 `inject_with_client_tools`）能跑通，但模型往往并不去联网，所以 v1.2.1 起直接写死为关。
 - 预检索拿到的是模型转述过的要点而不是原始网页列表，出现偏差请把 `debug` 打开看日志。
 
 ## License

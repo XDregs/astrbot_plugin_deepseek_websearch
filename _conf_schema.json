@@ -4,63 +4,29 @@
     "description": "总开关。关掉后插件完全空转，不影响任何请求。",
     "default": true
   },
-  "inject_with_client_tools": {
+  "tool_enabled": {
     "type": "bool",
-    "description": "本轮挂了客户端工具时是否仍强制注入服务端搜索。DeepSeek 只允许在思考模式下共存，插件会顺带打开 thinking；实测这种模式下模型多半仍只调客户端工具、不触发联网，不建议开。",
-    "default": false
-  },
-  "extra_tools": {
-    "type": "list",
-    "description": "额外要注入的服务端工具类型名，一般留空。",
-    "items": {
-      "type": "string",
-      "description": "例如 deepseek_web_search"
-    },
-    "default": []
+    "description": "注册本地 LLM 工具 deepseek_web_search，让模型按需手动调用（单独发一次只带服务端搜索的请求）。挂在客户端工具较多的对话里时这是唯一可用的联网路子。",
+    "default": true
   },
   "presearch_enabled": {
     "type": "bool",
     "description": "预检索：本轮挂了客户端工具、注入被跳过时，先单独检索一次，再把带来源的要点附到对话里。会多一次往返（约 2~6 秒）。",
     "default": false
   },
-  "presearch_always": {
-    "type": "bool",
-    "description": "预检索是否在没挂客户端工具的轮次也执行。默认只在注入被跳过时才跑。",
-    "default": false
-  },
   "presearch_keywords": {
     "type": "list",
-    "description": "触发预检索的关键词，命中任意一个才检索。",
+    "description": "触发预检索的关键词，命中任意一个才检索。别放「今天/现在/最新」这种一聊就命中的高频词。",
     "items": {
       "type": "string",
       "description": "关键词"
     },
     "default": [
-      "天气", "气温", "下雨", "台风", "新闻", "最新", "今天", "今日", "现在", "刚刚",
-      "实时", "股价", "汇率", "比分", "赛果", "价格", "油价", "机票", "热搜", "新品",
-      "上映", "发售", "发布会", "几号", "哪天", "什么时候", "多少号",
-      "weather", "news", "latest", "price", "released", "today", "now"
+      "天气", "气温", "下雨", "台风", "新闻", "最新", "实时",
+      "股价", "汇率", "比分", "赛果", "价格", "油价", "机票", "热搜", "新品",
+      "上映", "发售", "发布会",
+      "weather", "news", "price", "released"
     ]
-  },
-  "presearch_model": {
-    "type": "string",
-    "description": "预检索用的模型名。",
-    "default": "deepseek-chat"
-  },
-  "presearch_timeout": {
-    "type": "int",
-    "description": "预检索超时秒数。超时就跳过，不影响本轮正常回答。",
-    "default": 20
-  },
-  "presearch_max_chars": {
-    "type": "int",
-    "description": "附加资料的字符上限。",
-    "default": 1200
-  },
-  "presearch_cache_seconds": {
-    "type": "int",
-    "description": "同一问题多久内不重复检索，0 表示不缓存。",
-    "default": 300
   },
   "debug": {
     "type": "bool",
